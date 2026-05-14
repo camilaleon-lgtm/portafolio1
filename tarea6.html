@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tarea 6 – Conceptos Generales de Python 🐍</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:ital,wght@0,400;0,600;0,700;0,800;0,900;1,400&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg:       #fdf6ff;
+      --card:     #ffffff;
+      --pink:     #f9a8d4;
+      --pink-d:   #ec4899;
+      --pink-l:   #fce7f3;
+      --purple:   #c084fc;
+      --purple-d: #9333ea;
+      --purple-l: #f3e8ff;
+      --blue:     #93c5fd;
+      --blue-d:   #3b82f6;
+      --blue-l:   #eff6ff;
+      --mint:     #6ee7b7;
+      --mint-d:   #10b981;
+      --mint-l:   #ecfdf5;
+      --yellow:   #fde68a;
+      --yellow-d: #d97706;
+      --yellow-l: #fffbeb;
+      --peach:    #fed7aa;
+      --peach-d:  #ea580c;
+      --peach-l:  #fff7ed;
+      --text:     #4a3f5c;
+      --muted:    #9e8fb2;
+      --border:   #e9d8f8;
+      --shadow:   rgba(192,132,252,.18);
+      --sans:     'Nunito', sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 15px;
+      line-height: 1.8;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image:
+        radial-gradient(circle, #f9a8d4 1.5px, transparent 1.5px),
+        radial-gradient(circle, #c084fc 1px, transparent 1px),
+        radial-gradient(circle, #93c5fd 1.5px, transparent 1.5px);
+      background-size: 60px 60px, 40px 40px, 80px 80px;
+      background-position: 0 0, 20px 20px, 40px 10px;
+      opacity: .12;
+      pointer-events: none; z-index: 0;
+    }
+
+    /* BACK BUTTON */
+    .btn-back {
+      position: fixed; top: 16px; left: 16px; z-index: 999;
+      display: flex; align-items: center; gap: 7px;
+      padding: 9px 18px;
+      background: white; border: 2px solid var(--pink);
+      border-radius: 99px; color: var(--pink-d);
+      font-family: var(--sans); font-size: 13px; font-weight: 800;
+      text-decoration: none;
+      transition: all .2s;
+      box-shadow: 0 4px 14px var(--shadow);
+    }
+    .btn-back:hover { background: var(--pink-l); transform: translateY(-2px); }
+
+    /* HERO */
+    .hero {
+      position: relative; min-height: 100vh;
+      display: flex; flex-direction: column;
+      justify-content: center; align-items: center;
+      text-align: center; padding: 120px 24px 80px;
+      overflow: hidden;
+    }
+    .blob {
+      position: absolute; border-radius: 50%;
+      filter: blur(70px); pointer-events: none;
+    }
+    .b1 { width: 480px; height: 480px; background: #fce7f3; top:-120px; left:-100px; }
+    .b2 { width: 360px; height: 360px; background: #ede9fe; bottom:-80px; right:-60px; }
+    .b3 { width: 240px; height: 240px; background: #e0f2fe; top:40%; left:55%; }
+    .b4 { width: 200px; height: 200px; background: #ecfdf5; top:20%; right:15%; }
+
+    .deco {
+      position: absolute; pointer-events: none;
+      font-size: 2.4rem;
+      animation: float 4s ease-in-out infinite;
+      user-select: none;
+    }
+    .deco:nth-child(1){ top:12%; left:8%;   animation-delay:0s; }
+    .deco:nth-child(2){ top:18%; right:9%;  animation-delay:.6s; font-size:2rem; }
+    .deco:nth-child(3){ bottom:22%; left:6%; animation-delay:1.2s; font-size:1.8rem; }
+    .deco:nth-child(4){ bottom:18%; right:7%; animation-delay:.9s; }
+    .deco:nth-child(5){ top:55%; left:12%; animation-delay:1.8s; font-size:1.6rem; }
+
+    @keyframes float {
+      0%,100%{ transform: translateY(0) rotate(-4deg); }
+      50%    { transform: translateY(-12px) rotate(4deg); }
+    }
+
+    .hero-pill {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 6px 18px; background: white;
+      border: 2px solid var(--pink); border-radius: 99px;
+      font-size: 13px; font-weight: 800; color: var(--pink-d);
+      margin-bottom: 28px; position: relative; z-index: 1;
+      box-shadow: 0 4px 14px var(--shadow);
+      animation: popIn .5s cubic-bezier(.34,1.56,.64,1) both;
+    }
+    .hero-title {
+      font-size: clamp(2rem, 6vw, 4.4rem); font-weight: 900; line-height: 1.1;
+      color: var(--text); position: relative; z-index: 1;
+      animation: popIn .55s .08s cubic-bezier(.34,1.56,.64,1) both;
+    }
+    .hl-pink   { color: var(--pink-d); }
+    .hl-purple { color: var(--purple-d); }
+
+    .hero-sub {
+      margin-top: 20px; font-size: 15px; font-weight: 600;
+      color: var(--muted); max-width: 520px;
+      position: relative; z-index: 1;
+      animation: popIn .55s .16s cubic-bezier(.34,1.56,.64,1) both;
+    }
+    .hero-chips {
+      margin-top: 28px; display: flex; gap: 12px; flex-wrap: wrap; justify-content: center;
+      position: relative; z-index: 1;
+      animation: popIn .55s .24s cubic-bezier(.34,1.56,.64,1) both;
+    }
+    .chip {
+      display: flex; align-items: center; gap: 6px;
+      padding: 7px 16px; border-radius: 99px;
+      font-size: 13px; font-weight: 700; border: 2px solid transparent;
+    }
+    .chip-pink   { background: var(--pink-l);  color: var(--pink-d);   border-color: var(--pink); }
+    .chip-purple { background: var(--purple-l); color: var(--purple-d); border-color: var(--purple); }
+    .chip-mint   { background: var(--mint-l);   color: var(--mint-d);   border-color: var(--mint); }
+
+    .hero-cta {
+      margin-top: 40px; position: relative; z-index: 1;
+      animation: popIn .55s .32s cubic-bezier(.34,1.56,.64,1) both;
+    }
+    .hero-cta a {
+      display: inline-flex; align-items: center; gap: 9px;
+      padding: 14px 36px;
+      background: linear-gradient(135deg, var(--pink-d), var(--purple-d));
+      color: white; font-size: 15px; font-weight: 900;
+      border-radius: 99px; text-decoration: none;
+      box-shadow: 0 6px 24px rgba(236,72,153,.35);
+      transition: transform .2s, box-shadow .2s;
+    }
+    .hero-cta a:hover { transform: translateY(-3px); box-shadow: 0 10px 30px rgba(236,72,153,.4); }
+
+    @keyframes popIn {
+      from { opacity:0; transform: scale(.88) translateY(16px); }
+      to   { opacity:1; transform: scale(1)   translateY(0); }
+    }
+
+    /* LAYOUT */
+    .layout {
+      display: grid; grid-template-columns: 260px 1fr;
+      max-width: 1180px; margin: 0 auto;
+      padding: 56px 24px 100px; gap: 44px;
+      align-items: start; position: relative; z-index: 1;
+    }
+
+    /* SIDEBAR */
+    .sidebar { position: sticky; top: 80px; }
+    .sidebar-box {
+      background: white; border: 2px solid var(--border);
+      border-radius: 24px; padding: 24px 20px;
+      box-shadow: 0 8px 30px rgba(192,132,252,.12);
+    }
+    .sidebar-title {
+      font-size: 12px; font-weight: 900; letter-spacing: .1em; text-transform: uppercase;
+      color: var(--purple-d); margin-bottom: 16px;
+      padding-bottom: 12px; border-bottom: 2px dashed var(--border);
+    }
+    .nav-list { list-style: none; display: flex; flex-direction: column; gap: 3px; }
+    .nav-list a {
+      display: flex; align-items: center; gap: 10px;
+      padding: 9px 12px; border-radius: 12px;
+      font-size: 13px; font-weight: 700; color: var(--muted);
+      text-decoration: none; transition: all .18s;
+    }
+    .nav-list a:hover, .nav-list a.active {
+      background: var(--purple-l); color: var(--purple-d);
+    }
+    .nav-list a.active { border-left: 3px solid var(--purple-d); padding-left: 9px; }
+    .nav-num {
+      font-size: 10px; font-weight: 900; min-width: 22px; height: 22px;
+      display: flex; align-items: center; justify-content: center;
+      border-radius: 8px; background: var(--purple-l); color: var(--purple-d); flex-shrink: 0;
+    }
+    .progress-wrap {
+      margin-top: 18px; background: var(--pink-l);
+      border: 2px solid var(--pink); border-radius: 14px; padding: 14px 16px;
+    }
+    .prog-label {
+      font-size: 11px; font-weight: 800; color: var(--pink-d);
+      display: flex; justify-content: space-between; margin-bottom: 8px;
+    }
+    .prog-track { height: 8px; background: white; border-radius: 99px; overflow: hidden; border: 1px solid var(--pink); }
+    .prog-fill {
+      height: 100%; width: 0%;
+      background: linear-gradient(90deg, var(--pink-d), var(--purple-d));
+      border-radius: 99px; transition: width .4s ease;
+    }
+
+    /* CONTENT */
+    .content { min-width: 0; }
+
+    .obj-banner {
+      background: linear-gradient(135deg, var(--pink-l), var(--purple-l));
+      border: 2px solid var(--pink); border-radius: 24px;
+      padding: 28px 32px; display: flex; gap: 18px;
+      margin-bottom: 52px; box-shadow: 0 8px 28px rgba(249,168,212,.2);
+    }
+    .obj-icon {
+      font-size: 2.4rem; flex-shrink: 0; width: 56px; height: 56px;
+      background: white; border-radius: 16px;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 4px 14px rgba(192,132,252,.2);
+    }
+    .obj-text h3 { font-size: 15px; font-weight: 900; color: var(--purple-d); margin-bottom: 6px; }
+    .obj-text p  { font-size: 14px; color: var(--text); font-weight: 600; }
+
+    /* SECTION */
+    .section {
+      margin-bottom: 68px; scroll-margin-top: 80px;
+      opacity: 0; transform: translateY(24px);
+      transition: opacity .5s ease, transform .5s ease;
+    }
+    .section.visible { opacity: 1; transform: translateY(0); }
+
+    .sec-header {
+      display: flex; align-items: center; gap: 14px;
+      margin-bottom: 26px; padding-bottom: 14px;
+      border-bottom: 2px dashed var(--border);
+    }
+    .sec-num {
+      font-size: 11px; font-weight: 900; padding: 5px 12px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--pink-d), var(--purple-d));
+      color: white;
+    }
+    .sec-title { font-size: 1.4rem; font-weight: 900; color: var(--text); }
+
+    .section p  { margin-bottom: 14px; font-size: 14.5px; font-weight: 600; }
+    .section ul, .section ol { padding-left: 22px; font-size: 14.5px; font-weight: 600; margin-bottom: 14px; }
+    .section li { margin-bottom: 6px; }
+    .section strong { color: var(--purple-d); }
+
+    /* CODE */
+    .code-block {
+      background: #2d1b4e; border: 2px solid #4c2d7a;
+      border-radius: 18px; overflow: hidden; margin: 20px 0;
+      box-shadow: 0 8px 30px rgba(77,45,122,.2);
+    }
+    .code-top {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 16px; background: #3d2468;
+    }
+    .dots { display: flex; gap: 6px; }
+    .dots span { width: 11px; height: 11px; border-radius: 50%; }
+    .dr{background:#ff8ba7;} .dy{background:#ffd166;} .dg{background:#06d6a0;}
+    .lang-tag {
+      font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase;
+      color: #c084fc; background: rgba(192,132,252,.15); padding: 3px 10px; border-radius: 6px;
+    }
+    .code-block pre {
+      padding: 22px 24px;
+      font-family: 'Courier New', monospace;
+      font-size: 13.5px; line-height: 1.75;
+      overflow-x: auto; color: #e2d9f3;
+    }
+    .kw { color: #ff8ba7; font-weight: 700; }
+    .fn { color: #7dd3fc; }
+    .str{ color: #a8e6cf; }
+    .cm { color: #7a6890; font-style: italic; }
+    .nm { color: #ffd166; }
+    .op { color: #c084fc; }
+    .bi { color: #ffb3c6; font-weight: 700; }
+
+    /* CALLOUT */
+    .callout {
+      display: flex; gap: 13px; padding: 16px 20px;
+      border-radius: 16px; margin: 16px 0;
+      font-size: 14px; font-weight: 600; border: 2px solid;
+    }
+    .callout-tip  { background: var(--mint-l);   border-color: var(--mint);   }
+    .callout-info { background: var(--blue-l);   border-color: var(--blue);   }
+    .callout-warn { background: var(--yellow-l); border-color: var(--yellow); }
+    .callout-icon { font-size: 1.3rem; flex-shrink: 0; }
+    .callout p { margin: 0; }
+
+    /* TABLE */
+    .tbl-wrap { overflow-x: auto; margin: 16px 0; }
+    table {
+      width: 100%; border-collapse: separate; border-spacing: 0;
+      font-size: 13.5px; font-weight: 600;
+      border: 2px solid var(--border); border-radius: 16px; overflow: hidden;
+    }
+    th {
+      background: linear-gradient(135deg, var(--pink-l), var(--purple-l));
+      color: var(--purple-d); font-size: 12px; font-weight: 900; letter-spacing: .06em;
+      text-align: left; padding: 12px 16px;
+    }
+    td { padding: 11px 16px; border-top: 2px solid var(--border); color: var(--text); vertical-align: top; }
+    tr:hover td { background: var(--purple-l); }
+
+    /* STEPS */
+    .steps { display: flex; flex-direction: column; gap: 14px; margin: 18px 0; }
+    .step {
+      display: flex; gap: 16px; align-items: flex-start;
+      background: white; border: 2px solid var(--border);
+      border-radius: 18px; padding: 18px 20px;
+      box-shadow: 0 4px 16px rgba(192,132,252,.1);
+      transition: transform .15s, box-shadow .15s;
+    }
+    .step:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(192,132,252,.18); }
+    .step-num {
+      width: 36px; height: 36px; flex-shrink: 0;
+      background: linear-gradient(135deg, var(--pink-d), var(--purple-d));
+      color: white; font-weight: 900; font-size: 15px; border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 4px 12px rgba(236,72,153,.3);
+    }
+    .step-body h4 { font-weight: 900; color: var(--purple-d); font-size: 14px; margin-bottom: 4px; }
+    .step-body p  { font-size: 13.5px; font-weight: 600; margin: 0; }
+
+    /* TAGS */
+    .tag { display: inline-block; padding: 3px 12px; border-radius: 99px; font-size: 12px; font-weight: 800; margin: 2px; }
+    .tag-pink   { background: var(--pink-l);  color: var(--pink-d);   border: 2px solid var(--pink); }
+    .tag-purple { background: var(--purple-l); color: var(--purple-d); border: 2px solid var(--purple); }
+
+    /* EXERCISE */
+    .exercise {
+      background: linear-gradient(135deg, var(--yellow-l), var(--peach-l));
+      border: 2px solid var(--peach); border-radius: 20px;
+      padding: 24px 28px; margin-top: 20px;
+    }
+    .exercise h4 {
+      font-size: 14px; font-weight: 900; color: var(--peach-d);
+      display: flex; align-items: center; gap: 8px; margin-bottom: 12px;
+    }
+    .exercise ol { padding-left: 20px; font-size: 13.5px; font-weight: 600; }
+    .exercise li { margin-bottom: 7px; }
+
+    /* FINAL */
+    .final-card {
+      background: linear-gradient(135deg, var(--pink-l), var(--purple-l), var(--blue-l));
+      border: 2px solid var(--pink); border-radius: 28px;
+      padding: 44px 40px; text-align: center; margin-top: 56px;
+      position: relative; overflow: hidden;
+    }
+    .final-card::before {
+      content: '🎊🌸🐍✨🎉'; position: absolute; top: 16px; left: 50%;
+      transform: translateX(-50%); font-size: 1.5rem; letter-spacing: 8px;
+    }
+    .final-card h3 { font-size: 2rem; font-weight: 900; color: var(--purple-d); margin-top: 40px; margin-bottom: 12px; }
+    .final-card p  { color: var(--muted); font-size: 14px; font-weight: 700; max-width: 460px; margin: 0 auto 24px; }
+    .final-card a {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 13px 32px;
+      background: linear-gradient(135deg, var(--mint-d), var(--blue-d));
+      color: white; font-weight: 900; font-size: 14px; border-radius: 99px;
+      text-decoration: none; box-shadow: 0 6px 20px rgba(16,185,129,.3);
+      transition: transform .2s, box-shadow .2s;
+    }
+    .final-card a:hover { transform: translateY(-2px); box-shadow: 0 10px 28px rgba(16,185,129,.4); }
+
+    footer {
+      border-top: 2px dashed var(--border); text-align: center;
+      padding: 28px 24px; font-size: 13px; font-weight: 700; color: var(--muted);
+    }
+
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--pink); border-radius: 99px; }
+
+    @media (max-width: 860px) {
+      .layout { grid-template-columns: 1fr; }
+      .sidebar { position: static; }
+      .hero-title { font-size: 2rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <a class="btn-back" href="index.html">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>
+    ← Portafolio
+  </a>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="blob b1"></div><div class="blob b2"></div>
+    <div class="blob b3"></div><div class="blob b4"></div>
+    <span class="deco">🌸</span><span class="deco">⭐</span>
+    <span class="deco">🦋</span><span class="deco">🌙</span><span class="deco">🌿</span>
+
+    <div class="hero-pill">📘 Tarea 6 &nbsp;·&nbsp; Mini-Curso de Programación</div>
+    <h1 class="hero-title">
+      Conceptos Generales<br>
+      de <span class="hl-pink">Py</span><span class="hl-purple">thon</span> 🐍
+    </h1>
+    <p class="hero-sub">
+      Una guía súper completa para aprender Python desde cero ✨<br>
+      Al finalizar comprenderás la sintaxis básica y la lógica de programación 💜
+    </p>
+    <div class="hero-chips">
+      <span class="chip chip-pink">🌱 Nivel Principiante</span>
+      <span class="chip chip-purple">📚 8 Módulos</span>
+      <span class="chip chip-mint">🐍 Python 3.x</span>
+    </div>
+    <div class="hero-cta"><a href="#inicio">Comenzar el curso ✨</a></div>
+  </section>
+
+  <!-- LAYOUT -->
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="sidebar-box">
+        <p class="sidebar-title">📑 Índice de Contenido</p>
+        <ul class="nav-list" id="navList">
+          <li><a href="#instalacion"><span class="nav-num">01</span>Instalación y Entorno</a></li>
+          <li><a href="#sintaxis"><span class="nav-num">02</span>Sintaxis Básica</a></li>
+          <li><a href="#variables"><span class="nav-num">03</span>Variables y Tipos</a></li>
+          <li><a href="#operadores"><span class="nav-num">04</span>Operadores</a></li>
+          <li><a href="#condicionales"><span class="nav-num">05</span>Condicionales</a></li>
+          <li><a href="#bucles"><span class="nav-num">06</span>Bucles</a></li>
+          <li><a href="#funciones"><span class="nav-num">07</span>Funciones</a></li>
+          <li><a href="#colecciones"><span class="nav-num">08</span>Colecciones</a></li>
+        </ul>
+        <div class="progress-wrap">
+          <div class="prog-label"><span>🌸 Progreso</span><span id="pct">0%</span></div>
+          <div class="prog-track"><div class="prog-fill" id="pFill"></div></div>
+        </div>
+      </div>
+    </aside>
+
+    <main class="content" id="inicio">
+
+      <div class="obj-banner">
+        <div class="obj-icon">🎯</div>
+        <div class="obj-text">
+          <h3>Objetivo de la Guía</h3>
+          <p>Al completar este mini-curso comprenderás la <strong>sintaxis básica</strong> de Python y desarrollarás el <strong>pensamiento lógico</strong> necesario para resolver problemas reales mediante código 💻</p>
+        </div>
+      </div>
+
+      <!-- 01 -->
+      <section class="section" id="instalacion">
+        <div class="sec-header">
+          <span class="sec-num">01</span>
+          <h2 class="sec-title">Instalación y Entorno de Desarrollo 🛠️</h2>
+        </div>
+        <p>Antes de escribir código necesitamos configurar nuestro entorno. Python es un lenguaje <strong>interpretado</strong>, por lo que necesitamos el intérprete instalado en nuestra máquina 🖥️</p>
+        <div class="steps">
+          <div class="step">
+            <div class="step-num">1</div>
+            <div class="step-body">
+              <h4>Descargar Python 3 🐍</h4>
+              <p>Ve a <strong>python.org/downloads</strong> y descarga la versión más reciente (Python 3.12+). Activa la opción <em>"Add Python to PATH"</em> durante la instalación.</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">2</div>
+            <div class="step-body">
+              <h4>Elegir un Editor de Código ✏️</h4>
+              <p>Para principiantes se recomienda <strong>VS Code</strong> con la extensión Python, o <strong>PyCharm Community</strong>. También puedes usar <strong>IDLE</strong> (incluido con Python).</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">3</div>
+            <div class="step-body">
+              <h4>Verificar la Instalación ✅</h4>
+              <p>Abre la terminal y ejecuta el siguiente comando para confirmar que Python está correctamente instalado:</p>
+            </div>
+          </div>
+        </div>
+        <div class="code-block">
+          <div class="code-top">
+            <div class="dots"><span class="dr"></span><span class="dy"></span><span class="dg"></span></div>
+            <span class="lang-tag">terminal / cmd</span>
+          </div>
+          <pre>python --version
+<span class="cm"># Salida esperada:</span>
+Python 3.12.4</pre>
+        </div>
+        <div class="callout callout-tip">
+          <span class="callout-icon">💡</span>
+          <p>También puedes practicar Python en línea sin instalar nada usando <strong>replit.com</strong>, <strong>pythontutor.com</strong> o <strong>Google Colab</strong> ☁️</p>
+        </div>
+      </section>
+
+      <!-- 02 -->
+      <section class="section" id="sintaxis">
+        <div class="sec-header">
+          <span class="sec-num">02</span>
+          <h2 class="sec-title">Sintaxis Básica de Python 📝</h2>
+        </div>
+        <p>La <strong>sintaxis</strong> es el conjunto de reglas que define cómo se escribe el código. Python destaca por su sintaxis <strong>limpia y legible</strong>: usa indentación (espacios) en lugar de llaves <code>{}</code>.</p>
+        <div class="code-block">
+          <div class="code-top">
+            <div class="dots"><span class="dr"></span><span class="dy"></span><span class="dg"></span></div>
+            <span class="lang-tag">python</span>
+          </div>
+          <pre><span class="cm"># Esto es un comentario — Python lo ignora 🙈</span>
+
+<span class="cm"># Imprimir en pantalla</span>
+<span class="fn">print</span>(<span class="str">"¡Hola, Mundo!"</span>)
+
+<span class="cm"># La indentación define bloques de código</span>
+<span class="kw">if</span> <span class="nm">5</span> <span class="op">&gt;</span> <span class="nm">3</span><span class="op">:</span>
+    <span class="fn">print</span>(<span class="str">"Cinco es mayor que tres"</span>)   <span class="cm"># 4 espacios</span></pre>
+        </div>
+        <div class="callout callout-warn">
+          <span class="callout-icon">⚠️</span>
+          <p><strong>Regla clave:</strong> Python usa <strong>4 espacios</strong> de indentación por nivel. Mezclar tabulaciones y espacios causará errores. Configura tu editor para usar espacios automáticamente.</p>
+        </div>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>Elemento</th><th>Símbolo</th><th>Ejemplo</th></tr></thead>
+            <tbody>
+              <tr><td>Comentario de línea</td><td><code>#</code></td><td><code># Esto es un comentario</code></td></tr>
+              <tr><td>Comentario multilínea</td><td><code>"""..."""</code></td><td><code>"""Documentación"""</code></td></tr>
+              <tr><td>Imprimir salida</td><td><code>print()</code></td><td><code>print("Hola")</code></td></tr>
+              <tr><td>Leer entrada del usuario</td><td><code>input()</code></td><td><code>nombre = input("¿Tu nombre? ")</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 03 -->
+      <section class="section" id="variables">
+        <div class="sec-header">
+          <span class="sec-num">03</span>
+          <h2 class="sec-title">Variables y Tipos de Datos 🗃️</h2>
+        </div>
+        <p>Una <strong>variable</strong> es un contenedor que almacena un valor en memoria. En Python no necesitas declarar el tipo: se infiere automáticamente (<em>tipado dinámico</em>) ✨</p>
+        <div class="code-block">
+          <div class="code-top">
+            <div class="dots"><span class="dr"></span><span class="dy"></span><span class="dg"></span></div>
+            <span class="lang-tag">python</span>
+          </div>
+          <pre><span class="cm"># ── Enteros (int) 🔢</span>
+edad <span class="op">=</span> <span class="nm">22</span>
+
+<span class="cm"># ── Flotantes (float) 🌊</span>
+precio <span class="op">=</span> <span class="nm">19.99</span>
+
+<span class="cm"># ── Cadenas de texto (str) 🔤</span>
+nombre  <span class="op">=</span> <span class="str">"Ana"</span>
+multi   <span class="op">=</span> <span class="str">"""Texto de
+múltiples líneas."""</span>
+
+<span class="cm"># ── Booleanos (bool) 🔘</span>
+activo    <span class="op">=</span> <span class="bi">True</span>
+eliminado <span class="op">=</span> <span class="bi">False</span>
+
+<span class="cm"># Verificar tipo</span>
+<span class="fn">print</span>(<span class="fn">type</span>(edad))    <span class="cm"># &lt;class 'int'&gt;</span>
+<span class="fn">print</span>(<span class="fn">type</span>(nombre))  <span class="cm"># &lt;class 'str'&gt;</span></pre>
+        </div>
+        <p><strong>Conversión de tipos</strong> (casting) 🔄</p>
+        <div class="code-block">
+          <div class="code-top">
+            <div class="dots"><span class="dr"></span><span class="dy"></span><span class="dg"></span></div>
+            <span class="lang-tag">python — casting</span>
+          </div>
+          <pre>numero_texto <span class="op">=</span> <span class="str">"42"</span>
+numero_int   <span class="op">=</span> <span class="fn">int</span>(numero_texto)    <span class="cm"># "42" → 42</span>
+numero_float <span class="op">=</span> <span class="fn">float</span>(numero_texto)  <span class="cm"># "42" → 42.0</span>
+de_vuelta    <span class="op">=</span> <span class="fn">str</span>(numero_int)     <span class="cm"># 42  → "42"</span></pre>
+        </div>
+        <div class="callout callout-info">
+          <span class="callout-icon">ℹ️</span>
+          <p><strong>Reglas de nomenclatura:</strong> Los nombres de variables deben comenzar con letra o guión bajo, no pueden tener espacios y son sensibles a mayúsculas — <code>nombre</code> ≠ <code>Nombre</code> 🔡</p>
+        </div>
+      </section>
+
+      <!-- 04 -->
+      <section class="section" id="operadores">
+        <div class="sec-header">
+          <span class="sec-num">04</span>
+          <h2 class="sec-title">Operadores ➕➖✖️➗</h2>
+        </div>
+        <p>Los operadores son símbolos que realizan operaciones sobre los datos. Python tiene varios tipos:</p>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>Tipo</th><th>Operador</th><th>Descripción</th><th>Ejemplo</th></tr></thead>
+            <tbody>
+              <tr><td rowspan="7"><strong>Aritméticos</strong></td><td><code>+</code></td><td>Suma</td><td><code>3 + 2 → 5</code></td></tr>
+              <tr><td><code>-</code></td><td>Resta</td><td><code>5 - 1 → 4</code></td></tr>
+              <tr><td><code>*</code></td><td>Multiplicación</td><td><code>3 * 4 → 12</code></td></tr>
+              <tr><td><code>/</code></td><td>División</td><td><code>7 / 2 → 3.5</code></td></tr>
+              <tr><td><code>//</code></td><td>División entera</td><td><code>7 // 2 → 3</code></td></tr>
+              <tr><td><code>%</code></td><td>Módulo (resto)</td><td><code>7 % 2 → 1</code></td></tr>
+              <tr><td><code>**</code></td><td>Potencia</td><td><code>2 ** 8 → 256</code></td></tr>
+              <tr><td rowspan="6"><strong>Comparación</strong></td><td><code>==</code></td><td>Igual a</td><td><code>5 == 5 → True</code></td></tr>
+              <tr><td><code>!=</code></td><td>Diferente</td><td><code>3 != 4 → True</code></td></tr>
+              <tr><td><code>&gt;</code></td><td>Mayor que</td><td><code>8 &gt; 3 → True</code></td></tr>
+              <tr><td><code>&lt;</code></td><td>Menor que</td><td><code>2 &lt; 9 → True</code></td></tr>
+              <tr><td><code>&gt;=</code></td><td>Mayor o igual</td><td><code>5 &gt;= 5 → True</code></td></tr>
+              <tr><td><code>&lt;=</code></td><td>Menor o igual</td><td><code>3 &lt;= 7 → True</code></td></tr>
+              <tr><td rowspan="3"><strong>Lógicos</strong></td><td><code>and</code></td><td>Y lógico</td><td><code>True and False → False</code></td></tr>
+              <tr><td><code>or</code></td><td>O lógico</td><td><code>True or False → True</code></td></tr>
+              <tr><td><code>not</code></td><td>Negación</td><td><code>not True → False</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="code-block">
+          <div class="code-top">
+            <div class="dots"><span class="dr"></span><span class="dy"></span><span class="dg"></span></div>
+            <span class="lang-tag">python — ejemplo</span>
+          </div>
+          <pre>a <span class="op">=</span> <span class="nm">10</span> ; b <span class="op">=</span> <span class="nm">3</span>
+<span class="fn">print</span>(a <span class="op">+</span> b)              <span class="cm"># 13</span>
+<span class="fn">print</span>(a <span class="op">**</span> b)             <span class="cm"># 1000</span>
+<span class="fn">print</span>(a <span class="op">%</span> b)              <span class="cm"># 1</span>
+<span class="fn">print</span>(a <span class="op">&gt;</span> b <span class="kw">and</span> b <span class="op">&gt;</span> <span class="nm">0</span>)  <span class="cm"># True</span></pre>
+        </div>
+      </section>
+
+      <!-- 05 -->
+      <section class="section" id="condicionales">
+        <div class="sec-header">
+          <span class="sec-num">05</span>
+          <h2 class="sec-title">Condicionales (if / elif / else) 🤔</h2>
+        </div>
+        <p>Las <strong>estructuras condicionales</strong> permiten que el programa tome decisiones y ejecute distintas instrucciones según si una condición es verdadera o falsa.</p>
+        <div class="code-block">
+          <div class="code-top">
+            <div class="dots"><span class="dr"></span><span class="dy"></span><span class="dg"></span></div>
+            <span class="lang-tag">python</span>
+          </div>
+          <pre>nota <span class="op">=</span> <span class="fn">int</span>(<span class="fn">input</span>(<span class="str">"Ingresa tu calificación: "</span>))
+
+<span class="kw">if</span> nota <span class="op">&gt;=</span> <span class="nm">90</span><span class="op">:</span>
+    <span class="fn">print</span>(<span class="str">"🌟 Excelente — A"</span>)
+<span class="kw">elif</span> nota <span class="op">&gt;=</span> <span class="nm">80</span><span class="op">:</span>
+    <span class="fn">print</span>(<span class="str">"✨ Muy bien — B"</span>)
+<span class="kw">elif</span> nota <span class="op">&gt;=</span> <span class="nm">70</span><span class="op">:</span>
+    <span class="fn">print</span>(<span class="str">"💙 Bien — C"</span>)
+<span class="kw">elif</span> nota <span class="op">&gt;=</span> <span class="nm">60</span><span class="op">:</span>
+    <span class="fn">print</span>(<span class="str">"🌸 Suficiente — D"</span>)
+<span class="kw">else</span><span class="op">:</span>
+    <span class="fn">print</span>(<span class="str">"😔 Reprobado — F"</span>)
+
+<span class="cm"># Ternario en una línea</span>
+estado <span class="op">=</span> <span class="str">"aprobado ✅"</span> <span class="kw">if</span> nota <span class="op">&gt;=</span> <span class="nm">60</span> <span class="kw">else</span> <span class="str">"reprobado ❌"</span>
+<span class="fn">print</span>(<span class="str">f"Estado: {estado}"</span>)</pre>
+        </div>
+        <div class="callout callout-tip">
+          <span class="callout-icon">💡</span>
+          <p>Las <strong>f-strings</strong> (<code>f"..."</code>) permiten insertar variables dentro de texto usando <code>{variable}</code>. Son la forma moderna y preferida de formatear cadenas en Python ✨</p>
+        </div>
+        <div class="exercise">
+          <h4>✍️ Ejercicio Práctico 05 🌸</h4>
+          <ol>
+            <li>Crea un programa que pida al usuario su edad.</li>
+            <li>Si tiene 18 o más, imprime <em>"Eres mayor de edad 🎉"</em>.</li>
+            <li>Si tiene entre 13 y 17, imprime <em>"Eres adolescente 🌱"</em>.</li>
+            <li>De lo contrario, imprime <em>"Eres niño/niña 🐣"</em>.</li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- 06 -->
+      <section class="section" id="bucles">
+        <div class="sec-header">
+          <span class="sec-num">06</span>
+          <h2 class="sec-title">Bucles (for / while) 🔄</h2>
+        </div>
+        <p>Los <strong>bucles</strong> repiten un bloque de código mientras se cumpla una condición o para cada elemento de una colección.</p>
+        <p><span class="tag tag-pink">for</span> — itera sobre una secuencia (lista, rango, cadena…)</p>
+        <div class="code-block">
+          <div class="code-top">
+            <div class="dots"><span class="dr"></span><span class="dy"></span><span class="dg"></span></div>
+            <span class="lang-tag">python — bucle for</span>
+          </div>
+          <pre><span class="cm"># Contar del 1 al 5</span>
+<span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(<span class="nm">1</span>, <span class="nm">6</span>)<span class="op">:</span>
+    <span class="fn">print</span>(<span class="str">f"Número: {i}"</span>)
+
+<span class="cm"># Iterar sobre una lista</span>
+frutas <span class="op">=</span> [<span class="str">"manzana"</span>, <span class="str">"mango"</span>, <span class="str">"papaya"</span>]
+<span class="kw">for</span> fruta <span class="kw">in</span> frutas<span class="op">:</span>
+    <span class="fn">print</span>(<span class="str">f"🍓 {fruta}"</span>)
+
+<span class="cm"># enumerate: índice y valor</span>
+<span class="kw">for</span> idx, fruta <span class="kw">in</span> <span class="fn">enumerate</span>(frutas)<span class="op">:</span>
+    <span class="fn">print</span>(<span class="str">f"{idx}: {fruta}"</span>)</pre>
+        </div>
+        <p><span class="tag tag-purple">while</span> — repite mientras la condición sea verdadera</p>
+        <div class="code-block">
+          <div class="code-top">
+            <div class="dots"><span class="dr"></span><span class="dy"></span><span class="dg"></span></div>
+            <span class="lang-tag">python — bucle while</span>
+          </div>
+          <pre>contador <span class="op">=</span> <span class="nm">0</span>
+<span class="kw">while</span> contador <span class="op">&lt;</span> <span class="nm">5</span><span class="op">:</span>
+    <span class="fn">print</span>(<span class="str">f"Contador: {contador} 🌸"</span>)
+    contador <span class="op">+=</span> <span class="nm">1</span>
+
+<span class="cm"># break y continue</span>
+<span class="kw">for</span> n <span class="kw">in</span> <span class="fn">range</span>(<span class="nm">10</span>)<span class="op">:</span>
+    <span class="kw">if</span> n <span class="op">==</span> <span class="nm">3</span><span class="op">:</span> <span class="kw">continue</span>   <span class="cm"># salta el 3</span>
+    <span class="kw">if</span> n <span class="op">==</span> <span class="nm">7</span><span class="op">:</span> <span class="kw">break</span>      <span class="cm"># detiene en 7</span>
+    <span class="fn">print</span>(n)</pre>
+        </div>
+        <div class="exercise">
+          <h4>✍️ Ejercicio Práctico 06 🌸</h4>
+          <ol>
+            <li>Usa un bucle <code>for</code> para imprimir la tabla de multiplicar del 7 (del 1 al 10).</li>
+            <li>Usa un bucle <code>while</code> que pida números hasta que el usuario ingrese 0, luego muestre la suma total.</li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- 07 -->
+      <section class="section" id="funciones">
+        <div class="sec-header">
+          <span class="sec-num">07</span>
+          <h2 class="sec-title">Funciones 🧩</h2>
+        </div>
+        <p>Una <strong>función</strong> es un bloque de código reutilizable que realiza una tarea específica. Ayuda a organizar el programa y evitar repetición (<em>principio DRY — Don't Repeat Yourself</em>).</p>
+        <div class="code-block">
+          <div class="code-top">
+            <div class="dots"><span class="dr"></span><span class="dy"></span><span class="dg"></span></div>
+            <span class="lang-tag">python</span>
+          </div>
+          <pre><span class="cm"># Definir una función con def</span>
+<span class="kw">def</span> <span class="fn">saludar</span>(nombre)<span class="op">:</span>
+    <span class="str">"""Muestra un saludo personalizado."""</span>
+    <span class="fn">print</span>(<span class="str">f"¡Hola, {nombre}! 👋"</span>)
+
+<span class="fn">saludar</span>(<span class="str">"María"</span>)   <span class="cm"># → ¡Hola, María! 👋</span>
+
+<span class="cm"># Función que retorna un valor</span>
+<span class="kw">def</span> <span class="fn">calcular_area</span>(base, altura)<span class="op">:</span>
+    <span class="kw">return</span> base <span class="op">*</span> altura
+
+resultado <span class="op">=</span> <span class="fn">calcular_area</span>(<span class="nm">5</span>, <span class="nm">3</span>)
+<span class="fn">print</span>(<span class="str">f"Área: {resultado}"</span>)   <span class="cm"># → Área: 15</span>
+
+<span class="cm"># Parámetros con valores por defecto 🎀</span>
+<span class="kw">def</span> <span class="fn">potencia</span>(base, exponente<span class="op">=</span><span class="nm">2</span>)<span class="op">:</span>
+    <span class="kw">return</span> base <span class="op">**</span> exponente
+
+<span class="fn">print</span>(<span class="fn">potencia</span>(<span class="nm">4</span>))      <span class="cm"># → 16</span>
+<span class="fn">print</span>(<span class="fn">potencia</span>(<span class="nm">2</span>, <span class="nm">10</span>))  <span class="cm"># → 1024</span></pre>
+        </div>
+        <div class="callout callout-info">
+          <span class="callout-icon">ℹ️</span>
+          <p>Las <strong>docstrings</strong> (<code>"""..."""</code> justo después del <code>def</code>) documentan qué hace la función. Son buena práctica y pueden leerse con <code>help(nombre_funcion)</code> 📖</p>
+        </div>
+        <div class="exercise">
+          <h4>✍️ Ejercicio Práctico 07 🌸</h4>
+          <ol>
+            <li>Crea una función <code>es_par(n)</code> que retorne <code>True</code> si el número es par y <code>False</code> si es impar.</li>
+            <li>Crea una función <code>calcular_promedio(lista)</code> que reciba una lista de números y retorne su promedio.</li>
+            <li>Prueba ambas funciones con distintos valores 🧪</li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- 08 -->
+      <section class="section" id="colecciones">
+        <div class="sec-header">
+          <span class="sec-num">08</span>
+          <h2 class="sec-title">Colecciones de Datos 📦</h2>
+        </div>
+        <p>Python incluye estructuras de datos integradas para almacenar colecciones de valores:</p>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>Tipo</th><th>Sintaxis</th><th>Mutable</th><th>Ordenado</th><th>Duplicados</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Lista</strong> 📋</td><td><code>[1, 2, 3]</code></td><td>✅</td><td>✅</td><td>✅</td></tr>
+              <tr><td><strong>Tupla</strong> 🔒</td><td><code>(1, 2, 3)</code></td><td>❌</td><td>✅</td><td>✅</td></tr>
+              <tr><td><strong>Set</strong> 🎯</td><td><code>{1, 2, 3}</code></td><td>✅</td><td>❌</td><td>❌</td></tr>
+              <tr><td><strong>Diccionario</strong> 📖</td><td><code>{"clave": "valor"}</code></td><td>✅</td><td>✅ (3.7+)</td><td>Claves: ❌</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="code-block">
+          <div class="code-top">
+            <div class="dots"><span class="dr"></span><span class="dy"></span><span class="dg"></span></div>
+            <span class="lang-tag">python — listas</span>
+          </div>
+          <pre>colores <span class="op">=</span> [<span class="str">"rosa"</span>, <span class="str">"lila"</span>, <span class="str">"menta"</span>]
+colores.append(<span class="str">"durazno"</span>)      <span class="cm"># agregar al final</span>
+colores.remove(<span class="str">"lila"</span>)         <span class="cm"># eliminar por valor</span>
+<span class="fn">print</span>(colores[<span class="nm">0</span>])              <span class="cm"># rosa</span>
+<span class="fn">print</span>(colores[<span class="op">-</span><span class="nm">1</span>])             <span class="cm"># durazno</span>
+<span class="fn">print</span>(colores[<span class="nm">0</span><span class="op">:</span><span class="nm">2</span>])            <span class="cm"># slicing ✂️</span>
+<span class="fn">print</span>(<span class="fn">len</span>(colores))             <span class="cm"># longitud</span></pre>
+        </div>
+        <div class="code-block">
+          <div class="code-top">
+            <div class="dots"><span class="dr"></span><span class="dy"></span><span class="dg"></span></div>
+            <span class="lang-tag">python — diccionarios</span>
+          </div>
+          <pre>estudiante <span class="op">=</span> {
+    <span class="str">"nombre"</span>  : <span class="str">"Sofía"</span>,
+    <span class="str">"edad"</span>    : <span class="nm">20</span>,
+    <span class="str">"carrera"</span> : <span class="str">"Ingeniería"</span>
+}
+estudiante[<span class="str">"promedio"</span>] <span class="op">=</span> <span class="nm">9.5</span>         <span class="cm"># agregar clave</span>
+<span class="kw">del</span> estudiante[<span class="str">"edad"</span>]              <span class="cm"># eliminar clave</span>
+
+<span class="kw">for</span> clave, valor <span class="kw">in</span> estudiante.items()<span class="op">:</span>
+    <span class="fn">print</span>(<span class="str">f"  {clave}: {valor}"</span>)</pre>
+        </div>
+        <div class="exercise">
+          <h4>✍️ Ejercicio Final Integrador 🏆🌸</h4>
+          <ol>
+            <li>Crea un diccionario con información de 3 estudiantes (nombre, edad, calificación).</li>
+            <li>Recorre el diccionario e imprime los datos de cada uno.</li>
+            <li>Usa condicionales para indicar si cada estudiante está <em>aprobado ✅</em> (calificación ≥ 70) o <em>reprobado ❌</em>.</li>
+            <li>Calcula el promedio general del grupo usando una función 🧮</li>
+          </ol>
+        </div>
+
+        <div class="final-card">
+          <h3>¡Mini-Curso Completado! 🎉</h3>
+          <p>Has aprendido la sintaxis básica y la lógica fundamental de Python. Ahora estás lista/listo para construir programas reales 🚀 ¡Sigue practicando con proyectos pequeños!</p>
+          <a href="#inicio">⬆ Volver al inicio 🌸</a>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <footer>
+    <p>🌸 Tarea 6 &nbsp;·&nbsp; Conceptos Generales de Python &nbsp;·&nbsp; Portafolio Académico &nbsp;·&nbsp; 2025 🐍</p>
+  </footer>
+
+  <script>
+    window.addEventListener('scroll', () => {
+      const docH = document.documentElement.scrollHeight - window.innerHeight;
+      const pct  = Math.round((window.scrollY / docH) * 100);
+      document.getElementById('pFill').style.width = pct + '%';
+      document.getElementById('pct').textContent   = pct + '%';
+    });
+
+    const sections = document.querySelectorAll('.section');
+    const navLinks  = document.querySelectorAll('.nav-list a');
+
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + e.target.id));
+        }
+      });
+    }, { rootMargin: '-20% 0px -70% 0px' });
+
+    const fadeIO = new IntersectionObserver(entries => {
+      entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+    }, { threshold: .08 });
+
+    sections.forEach(s => { io.observe(s); fadeIO.observe(s); });
+  </script>
+</body>
+</html>

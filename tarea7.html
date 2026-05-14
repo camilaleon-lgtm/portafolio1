@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Tarea 07 · Componentes de Arduino</title>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet"/>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: #fff8f9;
+      cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Ctext y='20' font-size='20'%3E🌸%3C/text%3E%3C/svg%3E") 12 12, auto;
+    }
+
+    /* ── HERO ── */
+    .hero {
+      background: linear-gradient(160deg, #ffd6e7 0%, #ffe8b0 50%, #ffd6e7 100%);
+      min-height: 38vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 4rem 2rem 3rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .deco {
+      position: absolute;
+      pointer-events: none;
+      font-size: 1.8rem;
+      animation: floaty 4s ease-in-out infinite alternate;
+      opacity: 0.5;
+    }
+    .deco:nth-child(1) { top:8%;  left:4%;  animation-delay:0s;   }
+    .deco:nth-child(2) { top:15%; right:6%; animation-delay:0.5s; font-size:1.4rem; }
+    .deco:nth-child(3) { bottom:18%; left:7%;  animation-delay:1s;   font-size:1.5rem; }
+    .deco:nth-child(4) { bottom:12%; right:5%; animation-delay:1.5s; }
+    .deco:nth-child(5) { top:40%;  left:1%;  animation-delay:0.8s; font-size:1.2rem; }
+    .deco:nth-child(6) { top:45%;  right:2%; animation-delay:0.3s; font-size:1.3rem; }
+    @keyframes floaty {
+      from { transform: translateY(0) rotate(-5deg); }
+      to   { transform: translateY(-12px) rotate(5deg); }
+    }
+
+    .cloud-bg {
+      position: absolute;
+      width: 380px; height: 380px;
+      background: rgba(255,255,255,0.4);
+      border-radius: 50%;
+      top: 50%; left: 50%;
+      transform: translate(-50%,-50%);
+      filter: blur(2px);
+    }
+
+    .hero-content { position: relative; z-index: 1; }
+
+    .label-tarea {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: #c76b8a;
+      background: rgba(255,255,255,0.65);
+      border: 2px dashed #f7b8cc;
+      border-radius: 999px;
+      padding: 0.3rem 1.1rem;
+      margin-bottom: 1rem;
+    }
+
+    .hero-title {
+      font-size: clamp(2rem, 6vw, 3.8rem);
+      font-weight: 900;
+      color: #c76b8a;
+      line-height: 1.08;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.4rem;
+      text-shadow: 3px 3px 0 rgba(255,200,220,0.6);
+    }
+    .hero-title span { color: #00878a; display: block; }
+
+    .hero-sub {
+      font-size: 0.88rem;
+      color: #d4959f;
+      font-weight: 700;
+      margin-bottom: 1.8rem;
+    }
+
+    /* ── BOTÓN REGRESAR ── */
+    .btn-back {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-family: 'Nunito', sans-serif;
+      font-size: 0.82rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-decoration: none;
+      color: #fff;
+      background: linear-gradient(135deg, #f7a8c0, #ffcf7a);
+      border: none;
+      border-radius: 999px;
+      padding: 0.65rem 1.5rem;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(247,168,192,0.45), 0 2px 0 #f090a8;
+      transition: all 0.22s;
+    }
+    .btn-back:hover {
+      transform: scale(1.06) translateY(-2px);
+      box-shadow: 0 8px 22px rgba(247,168,192,0.55);
+    }
+
+    /* ── WAVE ── */
+    .wave-top {
+      width: 100%; height: 50px;
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 50'%3E%3Cpath fill='%23ffd6e7' d='M0,30 C240,55 480,0 720,30 C960,55 1200,0 1440,30 L1440,0 L0,0 Z'/%3E%3C/svg%3E") no-repeat top center / cover;
+      margin-bottom: 0;
+    }
+
+    /* ── CONTENIDO ── */
+    .content {
+      max-width: 950px;
+      margin: 0 auto;
+      padding: 3rem 2rem 5rem;
+    }
+
+    /* ── INTRO BOX ── */
+    .intro-box {
+      background: linear-gradient(135deg, #fff0f6, #fffbe8);
+      border: 2.5px solid #ffd6e7;
+      border-radius: 20px;
+      padding: 2rem 2.2rem;
+      margin-bottom: 3rem;
+      box-shadow: 0 4px 18px rgba(247,168,192,0.15), 5px 5px 0 #ffd6e7;
+      display: flex;
+      gap: 1.5rem;
+      align-items: flex-start;
+    }
+    .intro-icon { font-size: 3rem; flex-shrink: 0; }
+    .intro-box h2 {
+      font-size: 1.15rem;
+      font-weight: 900;
+      color: #c76b8a;
+      margin-bottom: 0.5rem;
+    }
+    .intro-box p {
+      font-size: 0.88rem;
+      color: #7a5060;
+      line-height: 1.75;
+    }
+
+    /* ── SECCIÓN TÍTULO ── */
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      font-size: 1.25rem;
+      font-weight: 900;
+      color: #c76b8a;
+      margin-bottom: 1.4rem;
+      margin-top: 2.8rem;
+    }
+    .section-title::after {
+      content: '';
+      flex: 1;
+      height: 2px;
+      background: linear-gradient(90deg, #ffd6e7, transparent);
+      border-radius: 2px;
+    }
+
+    /* ── COMPONENTES GRID ── */
+    .comp-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 1.3rem;
+      margin-bottom: 1rem;
+    }
+
+    .comp-card {
+      background: #fff;
+      border: 2.5px solid #ffd6e7;
+      border-radius: 18px;
+      padding: 1.3rem 1.3rem 1.1rem;
+      box-shadow: 0 4px 14px rgba(247,168,192,0.13), 4px 4px 0 #ffd6e7;
+      transition: transform 0.22s, box-shadow 0.22s;
+    }
+    .comp-card:hover {
+      transform: translateY(-5px) rotate(-0.4deg);
+      box-shadow: 0 10px 28px rgba(247,168,192,0.25), 5px 5px 0 #f7b8cc;
+    }
+
+    .comp-header {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      margin-bottom: 0.7rem;
+    }
+    .comp-emoji { font-size: 1.8rem; }
+    .comp-name {
+      font-size: 0.92rem;
+      font-weight: 900;
+      color: #3d1f30;
+    }
+    .comp-tag {
+      display: inline-block;
+      font-size: 0.6rem;
+      font-weight: 800;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: #f0a0b8;
+      background: #fff0f6;
+      border: 1.5px solid #ffd6e7;
+      border-radius: 999px;
+      padding: 0.15rem 0.6rem;
+      margin-bottom: 0.5rem;
+    }
+    .comp-desc {
+      font-size: 0.8rem;
+      color: #8a6070;
+      line-height: 1.7;
+    }
+
+    /* ── TABLA PINES ── */
+    .table-wrap {
+      overflow-x: auto;
+      margin-bottom: 1rem;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+    }
+    thead tr {
+      background: linear-gradient(135deg, #f7a8c0, #ffcf7a);
+      color: #fff;
+    }
+    thead th {
+      padding: 0.75rem 1rem;
+      text-align: left;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+    }
+    thead th:first-child { border-radius: 12px 0 0 0; }
+    thead th:last-child  { border-radius: 0 12px 0 0; }
+    tbody tr {
+      border-bottom: 1.5px solid #ffd6e7;
+      transition: background 0.15s;
+    }
+    tbody tr:hover { background: #fff0f6; }
+    tbody td {
+      padding: 0.65rem 1rem;
+      color: #7a5060;
+      font-weight: 600;
+    }
+    tbody td:first-child { font-weight: 800; color: #c76b8a; }
+    tbody tr:last-child td:first-child { border-radius: 0 0 0 12px; }
+    tbody tr:last-child td:last-child  { border-radius: 0 0 12px 0; }
+
+    /* ── IDE STEPS ── */
+    .steps {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+    .step {
+      display: flex;
+      gap: 1.1rem;
+      align-items: flex-start;
+      background: #fff;
+      border: 2px solid #ffd6e7;
+      border-radius: 16px;
+      padding: 1.1rem 1.2rem;
+      box-shadow: 3px 3px 0 #ffd6e7;
+      transition: transform 0.2s;
+    }
+    .step:hover { transform: translateX(4px); }
+    .step-num {
+      min-width: 2.2rem; height: 2.2rem;
+      background: linear-gradient(135deg, #f7a8c0, #ffcf7a);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.85rem;
+      font-weight: 900;
+      color: #fff;
+      flex-shrink: 0;
+      box-shadow: 0 3px 8px rgba(247,168,192,0.4);
+    }
+    .step-body h4 {
+      font-size: 0.9rem;
+      font-weight: 900;
+      color: #3d1f30;
+      margin-bottom: 0.25rem;
+    }
+    .step-body p {
+      font-size: 0.8rem;
+      color: #8a6070;
+      line-height: 1.65;
+    }
+
+    /* ── CÓDIGO ── */
+    .code-block {
+      background: #1a1a2e;
+      border: 2px solid #ffd6e7;
+      border-radius: 16px;
+      padding: 1.4rem 1.6rem;
+      margin-bottom: 1rem;
+      overflow-x: auto;
+      box-shadow: 4px 4px 0 #ffd6e7;
+    }
+    .code-block pre {
+      font-family: 'Courier New', monospace;
+      font-size: 0.82rem;
+      line-height: 1.8;
+      color: #e0e0e0;
+      margin: 0;
+    }
+    .c-comment { color: #f7a8c0; }
+    .c-keyword  { color: #ffcf7a; font-weight: bold; }
+    .c-type     { color: #a8d8f7; }
+    .c-func     { color: #b8f7c0; }
+    .c-num      { color: #f7c8a8; }
+    .c-string   { color: #c8f7a8; }
+    .code-label {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: #f0a0b8;
+      margin-bottom: 0.7rem;
+    }
+
+    /* ── GLOSARIO ── */
+    .glosario-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 1rem;
+    }
+    .glosario-item {
+      background: #fff;
+      border: 2px solid #ffd6e7;
+      border-radius: 14px;
+      padding: 1rem 1.1rem;
+      box-shadow: 3px 3px 0 #ffd6e7;
+    }
+    .glosario-item h4 {
+      font-size: 0.85rem;
+      font-weight: 900;
+      color: #c76b8a;
+      margin-bottom: 0.3rem;
+    }
+    .glosario-item p {
+      font-size: 0.78rem;
+      color: #8a6070;
+      line-height: 1.6;
+    }
+
+    /* ── TIP BOX ── */
+    .tip-box {
+      background: linear-gradient(135deg, #e8fff8, #e8f4ff);
+      border: 2px solid #b2ece4;
+      border-radius: 16px;
+      padding: 1.2rem 1.4rem;
+      margin: 1.5rem 0;
+      display: flex;
+      gap: 0.8rem;
+      align-items: flex-start;
+      font-size: 0.83rem;
+      color: #2a6a5a;
+      font-weight: 700;
+      line-height: 1.65;
+    }
+    .tip-box span { font-size: 1.4rem; flex-shrink: 0; }
+
+    /* ── DIVIDER ── */
+    .cute-divider {
+      text-align: center;
+      font-size: 1rem;
+      letter-spacing: 0.4rem;
+      color: #f7b8cc;
+      margin: 2rem 0;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      background: linear-gradient(135deg, #ffd6e7 0%, #ffe8b0 100%);
+      color: #c76b8a;
+      text-align: center;
+      padding: 2.5rem 1.5rem 2rem;
+      font-size: 0.82rem;
+      line-height: 2;
+      letter-spacing: 0.03em;
+      font-weight: 700;
+      position: relative;
+    }
+    footer::before {
+      content: '';
+      display: block;
+      width: 100%;
+      height: 50px;
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 50'%3E%3Cpath fill='%23fff8f9' d='M0,20 C360,50 1080,0 1440,20 L1440,0 L0,0 Z'/%3E%3C/svg%3E") no-repeat top center / cover;
+      margin-bottom: 1rem;
+    }
+    footer strong { color: #a0452a; font-weight: 900; }
+    footer .footer-decos { font-size: 1.3rem; margin-bottom: 0.5rem; letter-spacing: 0.3rem; }
+
+    @media(max-width: 600px) {
+      .intro-box { flex-direction: column; gap: 0.8rem; }
+      .comp-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ── HERO ── -->
+  <section class="hero">
+    <div class="deco">🌸</div>
+    <div class="deco">⚡</div>
+    <div class="deco">🎀</div>
+    <div class="deco">✨</div>
+    <div class="deco">🔌</div>
+    <div class="deco">💖</div>
+    <div class="cloud-bg"></div>
+
+    <div class="hero-content">
+      <p class="label-tarea">✿ Tarea 07 · Cultura Digital 2 ✿</p>
+      <h1 class="hero-title">
+        Componentes
+        <span>de Arduino 🤖</span>
+      </h1>
+      <p class="hero-sub">Guía completa desde cero para conocer la plataforma Arduino</p>
+      <a href="index.html" class="btn-back">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>
+        🌸 Regresar al portafolio
+      </a>
+    </div>
+  </section>
+
+  <div class="wave-top"></div>
+
+  <!-- ── CONTENIDO PRINCIPAL ── -->
+  <div class="content">
+
+    <!-- INTRO -->
+    <div class="intro-box">
+      <div class="intro-icon">🤖</div>
+      <div>
+        <h2>¿Qué es Arduino?</h2>
+        <p>Arduino es una <strong>plataforma de hardware y software de código abierto</strong> diseñada para facilitar la creación de proyectos electrónicos interactivos. Fue creada en 2005 en Italia con el objetivo de que estudiantes, artistas y aficionados pudieran aprender electrónica de manera sencilla. Combina una <strong>placa electrónica</strong> con microcontrolador y un <strong>entorno de programación</strong> (IDE) basado en lenguaje C++. Es ideal para robótica, automatización, sensores, iluminación inteligente y mucho más. ✨</p>
+      </div>
+    </div>
+
+    <!-- SECCIÓN 1: PARTES DE LA PLACA -->
+    <h2 class="section-title">🌸 Partes principales de la placa Arduino</h2>
+
+    <div class="comp-grid">
+
+      <div class="comp-card">
+        <div class="comp-header">
+          <span class="comp-emoji">🧠</span>
+          <div>
+            <div class="comp-name">Microcontrolador (ATmega328P)</div>
+            <span class="comp-tag">Cerebro</span>
+          </div>
+        </div>
+        <p class="comp-desc">Es el chip principal que procesa y ejecuta el programa. Contiene memoria para guardar el código y ejecuta las instrucciones una a una. En el Arduino Uno se usa el ATmega328P con 32KB de memoria flash.</p>
+      </div>
+
+      <div class="comp-card">
+        <div class="comp-header">
+          <span class="comp-emoji">🔌</span>
+          <div>
+            <div class="comp-name">Puerto USB</div>
+            <span class="comp-tag">Comunicación</span>
+          </div>
+        </div>
+        <p class="comp-desc">Permite conectar la placa a la computadora para cargar el programa (sketch) y también sirve como fuente de alimentación de 5V. También facilita la comunicación serial entre la placa y el PC.</p>
+      </div>
+
+      <div class="comp-card">
+        <div class="comp-header">
+          <span class="comp-emoji">⚡</span>
+          <div>
+            <div class="comp-name">Jack de alimentación</div>
+            <span class="comp-tag">Energía</span>
+          </div>
+        </div>
+        <p class="comp-desc">Conector cilíndrico que acepta entre 7V y 12V de corriente continua (DC). Ideal para proyectos donde no se usa el cable USB. Incluye un regulador de voltaje interno para proteger la placa.</p>
+      </div>
+
+      <div class="comp-card">
+        <div class="comp-header">
+          <span class="comp-emoji">🟢</span>
+          <div>
+            <div class="comp-name">LED de encendido y LED 13</div>
+            <span class="comp-tag">Indicadores</span>
+          </div>
+        </div>
+        <p class="comp-desc">El LED verde indica que la placa tiene energía. El LED naranja conectado al pin 13 es muy útil para hacer pruebas básicas de código sin necesitar componentes externos. ¡Tu primer programa lo enciende!</p>
+      </div>
+
+      <div class="comp-card">
+        <div class="comp-header">
+          <span class="comp-emoji">🔄</span>
+          <div>
+            <div class="comp-name">Botón RESET</div>
+            <span class="comp-tag">Control</span>
+          </div>
+        </div>
+        <p class="comp-desc">Reinicia el microcontrolador y vuelve a ejecutar el programa desde el inicio (función setup()). Es muy útil cuando el proyecto se congela o necesitas reiniciar sin desconectar la alimentación.</p>
+      </div>
+
+      <div class="comp-card">
+        <div class="comp-header">
+          <span class="comp-emoji">🔮</span>
+          <div>
+            <div class="comp-name">Cristal de cuarzo</div>
+            <span class="comp-tag">Reloj interno</span>
+          </div>
+        </div>
+        <p class="comp-desc">Componente metálico plateado que genera la señal de reloj a 16 MHz. Sincroniza todas las operaciones del microcontrolador y determina la velocidad a la que se ejecutan las instrucciones del programa.</p>
+      </div>
+
+    </div>
+
+    <!-- SECCIÓN 2: PINES -->
+    <h2 class="section-title">💖 Los pines de Arduino</h2>
+
+    <p style="font-size:0.85rem; color:#8a6070; margin-bottom:1.2rem; line-height:1.7;">Los <strong style="color:#c76b8a">pines</strong> son los puntos de conexión donde se conectan los componentes externos. Existen dos tipos principales: digitales y analógicos.</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Tipo de pin</th>
+            <th>Número / Etiqueta</th>
+            <th>Función</th>
+            <th>Ejemplo de uso</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Digital</td>
+            <td>D0 – D13</td>
+            <td>Solo leen o envían señales HIGH (5V) o LOW (0V)</td>
+            <td>Encender/apagar un LED, leer un botón</td>
+          </tr>
+          <tr>
+            <td>Digital PWM (~)</td>
+            <td>D3, D5, D6, D9, D10, D11</td>
+            <td>Simulan señal analógica variando el pulso (0–255)</td>
+            <td>Controlar brillo de LED, velocidad de motor</td>
+          </tr>
+          <tr>
+            <td>Analógico</td>
+            <td>A0 – A5</td>
+            <td>Leen voltajes entre 0 y 5V (valores 0–1023)</td>
+            <td>Leer sensores de temperatura, potenciómetros</td>
+          </tr>
+          <tr>
+            <td>Alimentación</td>
+            <td>5V, 3.3V, GND, Vin</td>
+            <td>Proveen energía o tierra a los componentes</td>
+            <td>Alimentar LEDs, sensores, módulos</td>
+          </tr>
+          <tr>
+            <td>Comunicación</td>
+            <td>D0 (RX), D1 (TX), SDA, SCL</td>
+            <td>Comunicación serial, I2C con otros dispositivos</td>
+            <td>Módulos Bluetooth, pantallas OLED, sensores I2C</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="tip-box">
+      <span>💡</span>
+      <span><strong>Tip:</strong> Los pines marcados con "~" (virgulilla) son los que tienen PWM. Recuérdalo: esos son los que puedes usar para controlar brillo o velocidad de manera suave, ¡no solo on/off!</span>
+    </div>
+
+    <!-- SECCIÓN 3: COMPONENTES EXTERNOS -->
+    <h2 class="section-title">✨ Componentes electrónicos básicos</h2>
+
+    <div class="comp-grid">
+
+      <div class="comp-card">
+        <div class="comp-header">
+          <span class="comp-emoji">💡</span>
+          <div>
+            <div class="comp-name">LED (Diodo Emisor de Luz)</div>
+            <span class="comp-tag">Actuador</span>
+          </div>
+        </div>
+        <p class="comp-desc">Componente que emite luz cuando la corriente lo atraviesa en la dirección correcta. Tiene dos patas: el ánodo (+, la pata larga) y el cátodo (–, la pata corta). Siempre se usa con una resistencia para protegerlo.</p>
+      </div>
+
+      <div class="comp-card">
+        <div class="comp-header">
+          <span class="comp-emoji">🌡️</span>
+          <div>
+            <div class="comp-name">Resistencia</div>
+            <span class="comp-tag">Pasivo</span>
+          </div>
+        </div>
+        <p class="comp-desc">Limita el flujo de corriente en el circuito. Se mide en Ohmios (Ω). Sus bandas de colores indican su valor. Se usa con LEDs, botones y otros componentes para evitar que se quemen por exceso de corriente.</p>
+      </div>
+
+      <div class="comp-card">
+        <div class="comp-header">
+          <span class="comp-emoji">🔘</span>
+          <div>
+            <div class="comp-name">Botón (Push button)</div>
+            <span class="comp-tag">Entrada</span>
+          </div>
+        </div>
+        <p class="comp-desc">Interruptor que, al presionarse, cierra o abre un circuito. Arduino lo lee con digitalRead(). Se recomienda usar una resistencia pull-up o pull-down para evitar lecturas inestables (ruido).</p>
+      </div>
+
+      <div class="comp-card">
+        <div class="comp-header">
+          <span class="comp-emoji">🎚️</span>
+          <div>
+            <div class="comp-name">Potenciómetro</div>
+            <span class="comp-tag">Entrada analógica</span>
+          </div>
+        </div>
+        <p class="comp-desc">Resistencia variable con una perilla giratoria. Al girarla cambia el voltaje de salida entre 0V y 5V. Se conecta a los pines analógicos de Arduino para controlar brillo, volumen o velocidad.</p>
+      </div>
+
+      <div class="comp-card">
+        <div class="comp-header">
+          <span class="comp-emoji">🌡️</span>
+          <div>
+            <div class="comp-name">Sensor de temperatura (LM35/DHT11)</div>
+            <span class="comp-tag">Sensor</span>
+          </div>
+        </div>
+        <p class="comp-desc">Mide la temperatura del ambiente y la convierte en una señal eléctrica que Arduino puede leer. El LM35 entrega voltaje analógico; el DHT11 también mide humedad y usa comunicación digital.</p>
+      </div>
+
+      <div class="comp-card">
+        <div class="comp-header">
+          <span class="comp-emoji">📡</span>
+          <div>
+            <div class="comp-name">Sensor ultrasónico (HC-SR04)</div>
+            <span class="comp-tag">Sensor</span>
+          </div>
+        </div>
+        <p class="comp-desc">Mide distancias enviando pulsos de sonido y midiendo el tiempo en que regresan. Tiene 4 pines: VCC, GND, Trig y Echo. Muy usado en robots para detectar obstáculos y evitarlos.</p>
+      </div>
+
+      <div class="comp-card">
+        <div class="comp-header">
+          <span class="comp-emoji">🔊</span>
+          <div>
+            <div class="comp-name">Buzzer (Zumbador)</div>
+            <span class="comp-tag">Actuador</span>
+          </div>
+        </div>
+        <p class="comp-desc">Produce sonidos o tonos cuando recibe señales digitales. Con la función tone() de Arduino puedes enviarle diferentes frecuencias para crear melodías o alertas sonoras en tus proyectos.</p>
+      </div>
+
+      <div class="comp-card">
+        <div class="comp-header">
+          <span class="comp-emoji">⚙️</span>
+          <div>
+            <div class="comp-name">Servomotor</div>
+            <span class="comp-tag">Actuador</span>
+          </div>
+        </div>
+        <p class="comp-desc">Motor de precisión que puede girar a ángulos específicos entre 0° y 180°. Se controla fácilmente con la librería Servo.h de Arduino. Muy usado en brazos robóticos, puertas automáticas y drones.</p>
+      </div>
+
+      <div class="comp-card">
+        <div class="comp-header">
+          <span class="comp-emoji">🖥️</span>
+          <div>
+            <div class="comp-name">Pantalla LCD 16×2</div>
+            <span class="comp-tag">Salida visual</span>
+          </div>
+        </div>
+        <p class="comp-desc">Muestra texto e información en dos filas de 16 caracteres cada una. Se conecta con varios pines al Arduino y se usa con la librería LiquidCrystal.h. Perfecta para mostrar datos de sensores.</p>
+      </div>
+
+    </div>
+
+    <div class="cute-divider">🌸 ✨ 💖 ✨ 🌸</div>
+
+    <!-- SECCIÓN 4: PROTOBOARD -->
+    <h2 class="section-title">🍬 La Protoboard (Tablero de pruebas)</h2>
+
+    <div class="intro-box" style="margin-bottom:1.5rem;">
+      <div class="intro-icon">🧩</div>
+      <div>
+        <h2>¿Para qué sirve?</h2>
+        <p>La <strong>protoboard</strong> es una placa plástica con orificios conectados internamente que permite armar circuitos <strong>sin necesidad de soldar</strong>. Los componentes se insertan en los orificios y quedan conectados automáticamente según la distribución interna. Las filas horizontales de los extremos son los carriles de alimentación (+) y tierra (–), y las columnas verticales del centro están conectadas internamente en grupos de 5.</p>
+      </div>
+    </div>
+
+    <!-- SECCIÓN 5: EL IDE DE ARDUINO -->
+    <h2 class="section-title">💫 El IDE de Arduino (Entorno de Programación)</h2>
+
+    <p style="font-size:0.85rem; color:#8a6070; margin-bottom:1.4rem; line-height:1.7;">El <strong style="color:#c76b8a">Arduino IDE</strong> es el software gratuito donde escribes, verificas y cargas el código a la placa. Todo programa de Arduino se llama <strong>sketch</strong> y tiene siempre dos funciones principales.</p>
+
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-body">
+          <h4>Descarga e instalación del IDE</h4>
+          <p>Visita <strong>arduino.cc/en/software</strong> y descarga la versión para tu sistema operativo (Windows, Mac o Linux). La instalación es sencilla y gratuita. También existe una versión web llamada Arduino Cloud Editor. 🌐</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-body">
+          <h4>Conectar la placa y seleccionarla</h4>
+          <p>Conecta tu Arduino al USB de la computadora. En el IDE ve a <strong>Herramientas → Placa</strong> y selecciona "Arduino Uno" (o la que tengas). Luego ve a <strong>Herramientas → Puerto</strong> y selecciona el puerto COM donde aparece tu placa.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-body">
+          <h4>Estructura de un sketch</h4>
+          <p>Todo sketch tiene dos partes obligatorias: <strong>setup()</strong> que se ejecuta una sola vez al inicio (para configurar pines y variables) y <strong>loop()</strong> que se repite infinitamente (donde va la lógica principal del programa).</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">4</div>
+        <div class="step-body">
+          <h4>Verificar y cargar el código</h4>
+          <p>Haz clic en el botón ✔ (Verificar) para revisar si hay errores en el código. Si todo está bien, haz clic en → (Cargar) para subir el programa a la placa. Verás los LEDs TX/RX parpadeando mientras se carga. ¡Listo! 🎉</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECCIÓN 6: CÓDIGO EJEMPLO -->
+    <h2 class="section-title">⚡ Código de ejemplo: ¡Hola, Arduino!</h2>
+
+    <p style="font-size:0.85rem; color:#8a6070; margin-bottom:1rem; line-height:1.7;">El primer programa clásico de Arduino es el <strong style="color:#c76b8a">"Blink"</strong>: hace que el LED del pin 13 parpadee. ¡Es el "Hola Mundo" de la electrónica! 🌟</p>
+
+    <div class="code-block">
+      <div class="code-label">
+        <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="10"/></svg>
+        sketch.ino — Ejemplo: Blink (parpadeo de LED)
+      </div>
+      <pre><span class="c-comment">// Programa: Blink - Hacer parpadear el LED del pin 13</span>
+<span class="c-comment">// Este es el "Hola Mundo" de Arduino 🌸</span>
+
+<span class="c-type">int</span> ledPin = <span class="c-num">13</span>;  <span class="c-comment">// Pin donde está el LED integrado</span>
+
+<span class="c-type">void</span> <span class="c-func">setup</span>() {
+  <span class="c-comment">// Configurar el pin 13 como salida (OUTPUT)</span>
+  <span class="c-func">pinMode</span>(ledPin, <span class="c-keyword">OUTPUT</span>);
+}
+
+<span class="c-type">void</span> <span class="c-func">loop</span>() {
+  <span class="c-func">digitalWrite</span>(ledPin, <span class="c-keyword">HIGH</span>);  <span class="c-comment">// Encender LED</span>
+  <span class="c-func">delay</span>(<span class="c-num">1000</span>);                   <span class="c-comment">// Esperar 1 segundo (1000 ms)</span>
+  <span class="c-func">digitalWrite</span>(ledPin, <span class="c-keyword">LOW</span>);   <span class="c-comment">// Apagar LED</span>
+  <span class="c-func">delay</span>(<span class="c-num">1000</span>);                   <span class="c-comment">// Esperar 1 segundo</span>
+  <span class="c-comment">// El loop se repite infinitamente ♾️</span>
+}</pre>
+    </div>
+
+    <div class="tip-box">
+      <span>🌸</span>
+      <span><strong>¿Qué hace cada función?</strong> — <code style="background:#e8fff8;padding:0.1rem 0.4rem;border-radius:6px;font-size:0.8rem;">pinMode(pin, modo)</code> configura si un pin es entrada o salida. <code style="background:#e8fff8;padding:0.1rem 0.4rem;border-radius:6px;font-size:0.8rem;">digitalWrite(pin, valor)</code> envía HIGH o LOW al pin. <code style="background:#e8fff8;padding:0.1rem 0.4rem;border-radius:6px;font-size:0.8rem;">delay(ms)</code> pausa el programa por los milisegundos indicados.</span>
+    </div>
+
+    <!-- SECCIÓN 7: TIPOS DE ARDUINO -->
+    <h2 class="section-title">🎀 Tipos de placas Arduino más populares</h2>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Modelo</th>
+            <th>Microcontrolador</th>
+            <th>Pines digitales</th>
+            <th>Pines analógicos</th>
+            <th>Ideal para…</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Arduino Uno</td>
+            <td>ATmega328P</td>
+            <td>14 (6 PWM)</td>
+            <td>6</td>
+            <td>Principiantes, proyectos básicos</td>
+          </tr>
+          <tr>
+            <td>Arduino Mega</td>
+            <td>ATmega2560</td>
+            <td>54 (15 PWM)</td>
+            <td>16</td>
+            <td>Proyectos grandes con muchos componentes</td>
+          </tr>
+          <tr>
+            <td>Arduino Nano</td>
+            <td>ATmega328P</td>
+            <td>14 (6 PWM)</td>
+            <td>8</td>
+            <td>Proyectos pequeños y portátiles</td>
+          </tr>
+          <tr>
+            <td>Arduino Leonardo</td>
+            <td>ATmega32u4</td>
+            <td>20 (7 PWM)</td>
+            <td>12</td>
+            <td>Emular teclado/ratón USB</td>
+          </tr>
+          <tr>
+            <td>Arduino Due</td>
+            <td>AT91SAM3X8E (ARM)</td>
+            <td>54 (12 PWM)</td>
+            <td>12</td>
+            <td>Proyectos de alto rendimiento a 3.3V</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- SECCIÓN 8: GLOSARIO -->
+    <h2 class="section-title">📖 Glosario de términos clave</h2>
+
+    <div class="glosario-grid">
+      <div class="glosario-item">
+        <h4>🔧 Sketch</h4>
+        <p>Nombre que Arduino le da al programa o código que escribes y cargas en la placa.</p>
+      </div>
+      <div class="glosario-item">
+        <h4>📟 Serial Monitor</h4>
+        <p>Herramienta del IDE que muestra datos enviados desde la placa. Muy útil para depurar programas con Serial.print().</p>
+      </div>
+      <div class="glosario-item">
+        <h4>📚 Librería</h4>
+        <p>Código preescrito que añade funcionalidades extra. Ejemplo: Servo.h, LiquidCrystal.h, DHT.h.</p>
+      </div>
+      <div class="glosario-item">
+        <h4>⚡ PWM</h4>
+        <p>Modulación por Ancho de Pulso. Simula señales analógicas variando el tiempo que una señal está en HIGH o LOW.</p>
+      </div>
+      <div class="glosario-item">
+        <h4>🔁 Loop</h4>
+        <p>La función principal que se ejecuta repetidamente de forma infinita mientras Arduino tiene energía.</p>
+      </div>
+      <div class="glosario-item">
+        <h4>🛡️ GND (Ground)</h4>
+        <p>Tierra o referencia de 0V del circuito. Todos los componentes necesitan conectarse a GND para cerrar el circuito.</p>
+      </div>
+      <div class="glosario-item">
+        <h4>🔗 I2C / SPI</h4>
+        <p>Protocolos de comunicación para conectar múltiples dispositivos (sensores, pantallas) usando pocos cables.</p>
+      </div>
+      <div class="glosario-item">
+        <h4>🧮 Bit / Byte</h4>
+        <p>Unidades de información. Arduino UNO trabaja con datos de 8 bits (1 byte), con valores de 0 a 255.</p>
+      </div>
+    </div>
+
+    <div class="cute-divider">🍬 💖 🌸 💖 🍬</div>
+
+    <!-- BOTÓN REGRESAR FINAL -->
+    <div style="text-align:center; margin-top:2.5rem;">
+      <p style="font-size:0.83rem; color:#d4959f; font-weight:700; margin-bottom:1rem;">¿Terminaste de leer? ¡Vuelve al portafolio! 🌸</p>
+      <a href="index.html" class="btn-back" style="font-size:0.9rem; padding:0.8rem 2rem;">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>
+        🎀 Regresar al portafolio principal
+      </a>
+    </div>
+
+  </div><!-- /content -->
+
+  <!-- ── FOOTER ── -->
+  <footer>
+    <div class="footer-decos">🌸 💖 ✨ 💛 🌷</div>
+    <strong>CENTRO DE BACHILLERATO TECNOLOGICO INDUSTRIAL Y DE SERVICIOS 144</strong>
+    <br/>
+    Especialidad: <strong>Inteligencia Artificial</strong>
+    · Cultura Digital 2
+    <br/>
+    Tarea 07 · Componentes de Arduino ⚡
+    <br/>
+    <strong>Camila León</strong>
+  </footer>
+
+</body>
+</html>
